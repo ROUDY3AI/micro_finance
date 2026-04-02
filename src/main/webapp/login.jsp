@@ -1,3 +1,5 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -15,8 +17,8 @@
 <div class="container login-container">
     <div class="card shadow">
         <div class="card-body">
-            <h3 class="card-title text-center mb-4">Prêt Étudiant</h3>
-            <form action="dashboard.jsp" method="post">
+            <h3 class="card-title text-center mb-4">PrÃªt Ã‰tudiant</h3>
+            <form action="login" method="post">
                 <div class="mb-3">
                     <label class="form-label">Email</label>
                     <input type="email" name="email" class="form-control" required>

@@ -44,4 +44,27 @@ public class LoanDao {
             em.close();
         }
     }
+    public java.util.List<com.studentloan.model.loanRequest> findAllRequests() {
+        javax.persistence.EntityManager em = com.studentloan.model.JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            // Cette requête récupère TOUTES les demandes de prêt de la plateforme
+            return em.createQuery("SELECT l FROM loanRequest l", com.studentloan.model.loanRequest.class).getResultList();
+        } finally {
+            em.close();
+        }
+    }
+    
+    public void deleteLoan(Long id) {
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            em.getTransaction().begin();
+            loanRequest loan = em.find(loanRequest.class, id);
+            if (loan != null) {
+                em.remove(loan);
+            }
+            em.getTransaction().commit();
+        } finally {
+            em.close();
+        }
+    }
 }

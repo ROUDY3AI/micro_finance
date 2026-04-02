@@ -28,7 +28,7 @@ public class DashboardServlet extends HttpServlet {
 
         // Sécurité : si l'utilisateur n'est pas en session, retour au login
         if (sessionUser == null) {
-            response.sendRedirect("dashboard.jsp");
+            response.sendRedirect("login.jsp");
             return;
         }
 

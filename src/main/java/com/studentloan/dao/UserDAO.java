@@ -2,6 +2,9 @@ package com.studentloan.dao;
 
 import com.studentloan.model.User;
 import com.studentloan.model.JPAUtil;
+
+import java.awt.List;
+
 import javax.persistence.EntityManager;
 import javax.persistence.EntityTransaction;
 
@@ -75,5 +78,16 @@ public class UserDAO {
 	         em.close();
 	     }
 	 }
+	 
+	 public java.util.List<User> findAllUsers() {
+		    javax.persistence.EntityManager em = com.studentloan.model.JPAUtil.getEntityManagerFactory().createEntityManager();
+		    try {
+		        // Cette requête récupère TOUS les utilisateurs de la table
+		        return em.createQuery("SELECT u FROM User u", User.class).getResultList();
+		    } finally {
+		        em.close();
+		    }
 		}
+	 
+}
 

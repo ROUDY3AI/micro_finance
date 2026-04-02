@@ -2,6 +2,9 @@ package com.studentloan.model;
 
 import javax.persistence.*;
 import java.util.Date;
+import javax.persistence.ManyToOne;
+import javax.persistence.JoinColumn;
+
 
 @Entity
 @Table(name = "loan_requests")
@@ -26,6 +29,7 @@ public class loanRequest {
 	    @JoinColumn(name = "emprunteur_id")
 	    private User emprunteur;
 	    
+	    @ManyToOne  // <--- CETTE LIGNE EST INDISPENSABLE
 	    @JoinColumn(name = "preteur_id")
 	    private User preteur; // Celui qui a financé le prêt
 	    

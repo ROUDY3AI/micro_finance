@@ -68,12 +68,17 @@ public class LendServlet extends HttpServlet {
                 // Pour mettre à jour le prêt, on utilise le merge du DAO
                 
                 em.getTransaction().begin();
-                loan.setPreteur(preteur); // On enregistre qui est le prêteur
-                em.merge(loan);
-                em.getTransaction().commit();
 
-                // Mettre à jour l'utilisateur en session pour que le dashboard affiche le nouveau solde
-                session.setAttribute("user", preteur);
+             // On enregistre le lien preteur <-> pret
+             loan.setPreteur(preteur); 
+             loan.setStatut("FINANCEE");
+
+             // On met à jour les objets
+             em.merge(loan);
+             em.merge(preteur);
+             em.merge(emprunteur);
+
+             em.getTransaction().commit();
 
                 response.sendRedirect("home?status=loan_success");
             } else {

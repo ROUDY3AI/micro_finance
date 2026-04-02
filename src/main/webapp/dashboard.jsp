@@ -21,11 +21,19 @@
 </head>
 <body>
 
-<!-- Barre de navigation -->
+<!-- Barre de navigation DYNAMIQUE -->
 <nav class="navbar navbar-dark shadow-sm mb-4">
     <div class="container">
         <a class="navbar-brand fw-bold" href="home">StudentLoan</a>
         <div class="d-flex text-white align-items-center">
+            
+            <!-- BOUTON ADMIN AUTOMATIQUE : Apparaît SEULEMENT si l'utilisateur est admin -->
+            <c:if test="${sessionScope.user.role == 'ADMIN'}">
+                <a href="admin" class="btn btn-warning btn-sm me-3 fw-bold shadow-sm">
+                    ⚙️ Panneau Admin
+                </a>
+            </c:if>
+
             <span class="me-3">Bonjour, ${sessionScope.user.prenom}</span>
             <a href="logout" class="btn btn-outline-light btn-sm">Déconnexion</a>
         </div>
@@ -42,23 +50,22 @@
     </c:if>
     <c:if test="${param.error == 'no_money_to_repay'}">
         <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm" role="alert">
-            ❌ Solde insuffisant pour effectuer ce remboursement. Veuillez recharger votre compte.
+            ❌ Solde insuffisant pour effectuer ce remboursement.
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     </c:if>
 
     <div class="row">
-        <!-- Colonne de gauche : Infos utilisateur et Solde -->
+        <!-- Colonne de gauche : Profil et Solde -->
         <div class="col-md-4">
-            <div class="card shadow-sm mb-4 p-3 border-0 rounded-4">
-                <div class="card-body text-center">
+            <div class="card shadow-sm mb-4 p-3 border-0 rounded-4 text-center">
+                <div class="card-body">
                     <img src="https://ui-avatars.com/api/?name=${sessionScope.user.prenom}+${sessionScope.user.nom}&background=764ba2&color=fff" class="rounded-circle mb-3" width="80">
                     <h5 class="fw-bold">${sessionScope.user.prenom} ${sessionScope.user.nom}</h5>
                     <p class="text-muted small">${sessionScope.user.ecole}</p>
                     <hr>
-                    <!-- Portefeuille Virtuel -->
                     <div class="card card-balance p-4 shadow-sm">
-                        <small class="text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px;">Solde Disponible</small>
+                        <small class="text-uppercase" style="font-size: 0.7rem;">Solde Disponible</small>
                         <h2 class="fw-bold my-2">${sessionScope.user.solde} dh</h2>
                         <a href="recharge.jsp" class="btn btn-light btn-sm text-primary fw-bold rounded-pill px-4 mt-2 shadow-sm">
                            💳 Recharger
@@ -77,7 +84,7 @@
                     <div class="card shadow-sm border-0 rounded-4 p-3 h-100">
                         <div class="card-body">
                             <h5 class="fw-bold text-primary">Besoin d'argent ?</h5>
-                            <p class="text-muted small">Publiez une demande de prêt pour financer vos projets ou études.</p>
+                            <p class="text-muted small">Publiez une demande de prêt pour financer vos projets.</p>
                             <a href="newloan.jsp" class="btn btn-primary w-100 rounded-pill">Faire une demande</a>
                         </div>
                     </div>
@@ -86,68 +93,63 @@
                     <div class="card shadow-sm border-0 rounded-4 p-3 h-100">
                         <div class="card-body">
                             <h5 class="fw-bold text-success">Envie d'aider ?</h5>
-                            <p class="text-muted small">Prêtez de l'argent à d'autres étudiants et gagnez leur gratitude.</p>
+                            <p class="text-muted small">Prêtez de l'argent à d'autres étudiants.</p>
                             <a href="browse" class="btn btn-success w-100 text-white rounded-pill">Voir les demandes</a>
                         </div>
                     </div>
                 </div>
             </div>   
 
-            <!-- Liste des demandes de l'utilisateur -->
+            <!-- Liste des demandes -->
             <div class="card shadow-sm border-0 rounded-4 mt-2">
-                <div class="card-header bg-white py-3 fw-bold d-flex justify-content-between align-items-center" style="border-radius: 1.2rem 1.2rem 0 0;">
+                <div class="card-header bg-white py-3 fw-bold d-flex justify-content-between align-items-center">
                     <span>Mes demandes de prêt</span>
                     <span class="badge bg-primary rounded-pill">${myLoans.size()}</span>
                 </div>
                 <div class="card-body">
                     <c:if test="${empty myLoans}">
-                        <p class="text-center text-muted py-4">Vous n'avez pas encore publié de demande.</p>
+                        <p class="text-center text-muted py-4">Aucune demande publiée.</p>
                     </c:if>
                     
                     <c:if test="${not empty myLoans}">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle">
-                                <thead>
-                                    <tr class="text-muted small text-uppercase">
-                                        <th>Titre</th>
-                                        <th>Montant</th>
-                                        <th>Statut / Action</th>
-                                        <th>Date</th>
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr class="text-muted small text-uppercase">
+                                    <th>Titre</th>
+                                    <th>Montant</th>
+                                    <th>Statut / Action</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <c:forEach items="${myLoans}" var="loan">
+                                    <tr>
+                                        <td class="fw-bold">${loan.titre}</td>
+                                        <td><span class="fw-bold text-primary">${loan.montant} dh</span></td>
+                                        <td>
+                                            <c:choose>
+                                                <c:when test="${loan.statut == 'OUVERTE'}">
+                                                    <span class="badge bg-warning text-dark px-3 rounded-pill">En attente</span>
+                                                </c:when>
+                                                <c:when test="${loan.statut == 'FINANCEE'}">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="badge bg-success px-3 rounded-pill">Reçu !</span>
+                                                        <a href="repay?id=${loan.id}" class="btn btn-sm btn-outline-danger ms-2 rounded-pill small" 
+                                                           onclick="return confirm('Confirmez-vous le remboursement ?')">
+                                                           Rembourser
+                                                        </a>
+                                                    </div>
+                                                </c:when>
+                                                <c:when test="${loan.statut == 'REMBOURSEE'}">
+                                                    <span class="badge bg-secondary px-3 rounded-pill">Remboursé</span>
+                                                </c:when>
+                                            </c:choose>
+                                        </td>
+                                        <td class="small text-muted">${loan.dateCreation}</td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    <c:forEach items="${myLoans}" var="loan">
-                                        <tr>
-                                            <td class="fw-bold text-dark">${loan.titre}</td>
-                                            <td><span class="fw-bold text-primary">${loan.montant} dh</span></td>
-                                            <td>
-                                                <c:choose>
-                                                    <c:when test="${loan.statut == 'OUVERTE'}">
-                                                        <span class="badge bg-warning text-dark px-3 rounded-pill">En attente</span>
-                                                    </c:when>
-                                                    <c:when test="${loan.statut == 'FINANCEE'}">
-                                                        <div class="d-flex align-items-center">
-                                                            <span class="badge bg-success px-3 rounded-pill">Reçu !</span>
-                                                            <a href="repay?id=${loan.id}" class="btn btn-sm btn-outline-danger ms-2 rounded-pill small" 
-                                                               onclick="return confirm('Confirmez-vous le remboursement de ${loan.montant} dh ?')">
-                                                               Rembourser
-                                                            </a>
-                                                        </div>
-                                                    </c:when>
-                                                    <c:when test="${loan.statut == 'REMBOURSEE'}">
-                                                        <span class="badge bg-secondary px-3 rounded-pill">Remboursé</span>
-                                                    </c:when>
-                                                    <c:otherwise>
-                                                        <span class="badge bg-info px-3 rounded-pill">${loan.statut}</span>
-                                                    </c:otherwise>
-                                                </c:choose>
-                                            </td>
-                                            <td class="small text-muted">${loan.dateCreation}</td>
-                                        </tr>
-                                    </c:forEach>
-                                </tbody>
-                            </table>
-                        </div>
+                                </c:forEach>
+                            </tbody>
+                        </table>
                     </c:if>
                 </div>
             </div>
@@ -155,7 +157,6 @@
     </div>
 </div>
 
-<!-- JS de Bootstrap pour faire fonctionner les alertes fermables -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>

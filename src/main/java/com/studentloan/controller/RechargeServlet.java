@@ -27,7 +27,7 @@ public class RechargeServlet extends HttpServlet {
         // SI REDIRECTION VERS LOGIN : C'est ici que ça bloque
         if (sessionUser == null) {
             System.out.println("DEBUG: Utilisateur non trouvé en session, redirection login.");
-            response.sendRedirect("dashboard.jsp");
+            response.sendRedirect("home");
             return;
         }
 
